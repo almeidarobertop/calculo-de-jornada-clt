@@ -143,10 +143,37 @@ a { color: var(--color-accent); }
 	box-shadow: var(--shadow-card);
 }
 
-.settings, .marks-card, .result-balance { padding: var(--card-padding); }
+.marks-card, .result-balance { padding: var(--card-padding); }
 
-.settings > .hint { margin-top: var(--space-1); }
-.settings > .field-grid { margin-top: var(--space-4); }
+.settings summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	min-height: var(--control-min-size);
+	padding: var(--space-3) var(--card-padding);
+	border-radius: var(--radius-card);
+	font-size: var(--font-heading);
+	font-weight: var(--font-weight-bold);
+	cursor: pointer;
+	list-style: none;
+}
+
+.settings summary::-webkit-details-marker { display: none; }
+
+.settings summary::after {
+	content: "";
+	flex: 0 0 .5rem;
+	height: .5rem;
+	margin-inline-end: var(--space-1);
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	rotate: 45deg;
+}
+
+.settings[open] summary::after { rotate: 225deg; }
+.settings-body { padding: 0 var(--card-padding) var(--card-padding); }
+.settings-body > .field-grid { margin-top: var(--space-4); }
 
 .hint, .privacy-note {
 	color: var(--color-text-muted);

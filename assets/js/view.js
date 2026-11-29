@@ -19,6 +19,7 @@ const journeyView = (() => {
 	const afterLunch = document.getElementById("after-lunch");
 	const pauseTemplate = document.getElementById("pause-template");
 	const addPauseButton = document.getElementById("add-pause");
+	const settingsPanel = document.getElementById("goal-panel");
 	const settingsValidation = document.getElementById("settings-validation");
 	const forecastTime = document.getElementById("forecast-time");
 	const forecastDay = document.getElementById("forecast-day");
@@ -138,10 +139,19 @@ const journeyView = (() => {
 		else if (isInDialog) pauseForm.querySelector('button[type="submit"]').focus();
 	}
 
+	/**
+	 * Opens or closes the settings disclosure.
+	 * @param {boolean} open
+	 */
+	function setSettingsOpen(open) {
+		settingsPanel.open = open;
+	}
+
 	/** Focuses the first incomplete setting or workday input. */
 	function focusNext() {
 		const invalidSetting = Object.values(settingsFields).find((input) => input.hasAttribute("aria-invalid"));
 		if (invalidSetting) {
+			setSettingsOpen(true);
 			invalidSetting.focus();
 			return;
 		}
@@ -305,9 +315,13 @@ const journeyView = (() => {
 		if (!summary) {
 			setText(forecastTime, "--:--");
 			setText(forecastDay, "");
-			setText(forecastDetail, error
-				? "Corrija os horários para calcular a previsão."
-				: "Informe a entrada inicial para calcular a previsão.");
+			if (settingsError) {
+				setText(forecastDetail, "Confira as configurações para calcular a previsão.");
+			} else {
+				setText(forecastDetail, error
+					? "Corrija os horários para calcular a previsão."
+					: "Informe a entrada inicial para calcular a previsão.");
+			}
 			setText(balance, error
 				? "O saldo não pode ser calculado com esses dados."
 				: "Informe a entrada inicial para acompanhar o saldo.");
@@ -362,7 +376,7 @@ const journeyView = (() => {
 
 	return {
 		fields, settingsFields, marks, dialog, pauseForm, pauseStart, pauseEnd, addPauseButton,
-		readSettings, readValues, restoreSession, clearMarks, formatTimeInput, advanceTimeInput, focusNext,
+		readSettings, readValues, restoreSession, clearMarks, formatTimeInput, advanceTimeInput, setSettingsOpen, focusNext,
 		renderPauses, findPauseInput, focusAfterPauseRemoval, renderSummary, openPauseDialog,
 		showStorageProblem, showExpiryNotice, showDialogError
 	};

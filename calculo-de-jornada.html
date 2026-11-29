@@ -38,19 +38,21 @@
 
 		<div class="layout">
 			<div class="input-column">
-				<div id="goal-panel" class="settings card" role="group" aria-labelledby="settings-title">
-					<h2 id="settings-title">Configurações</h2>
-					<p id="settings-hint" class="hint">Informe as durações em HH:MM. Deixe o almoço em branco para preencher o intervalo pela meta diária, conforme a regra geral da CLT.</p>
-					<div class="field-grid">
-						<label for="target">Meta diária
-							<input id="target" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" aria-describedby="settings-hint" required>
-						</label>
-						<label for="lunch-duration">Duração do almoço
-							<input id="lunch-duration" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" aria-describedby="settings-hint">
-						</label>
+				<details id="goal-panel" class="settings card" open>
+					<summary id="settings-title">Configurações</summary>
+					<div class="settings-body">
+						<p id="settings-hint" class="hint">Informe as durações em HH:MM. Deixe o almoço em branco para preencher o intervalo pela meta diária, conforme a regra geral da CLT.</p>
+						<div class="field-grid">
+							<label for="target">Meta diária
+								<input id="target" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" aria-describedby="settings-hint" required>
+							</label>
+							<label for="lunch-duration">Duração do almoço
+								<input id="lunch-duration" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" aria-describedby="settings-hint">
+							</label>
+						</div>
+						<p id="settings-validation" class="notice error" role="status"></p>
 					</div>
-					<p id="settings-validation" class="notice error" role="status"></p>
-				</div>
+				</details>
 
 				<section class="card marks-card" aria-labelledby="marks-title">
 					<h2 id="marks-title">Marcações do dia</h2>

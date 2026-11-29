@@ -53,11 +53,14 @@
 		}
 	}
 
-	/** Restores the session and reports a storage failure in the interface. */
+	/**
+	 * Restores the session and reports a storage failure in the interface.
+	 * @returns {boolean} Whether a saved session was restored.
+	 */
 	function loadJourney() {
 		try {
 			const data = storage.load();
-			if (!data) return;
+			if (!data) return false;
 
 			view.restoreSession(data);
 			usesAutomaticLunch = data.settings.lunchDuration === "";
@@ -65,9 +68,11 @@
 			activeDate = data.date;
 			pauses = data.pauses;
 			suggestedLunch = data.suggestedLunch;
+			return true;
 		} catch (error) {
 			view.showStorageProblem("read");
 			console.error("Falha ao recuperar a jornada:", error);
+			return false;
 		}
 	}
 
@@ -276,7 +281,7 @@
 	view.pauseForm.addEventListener("submit", submitPause);
 	window.addEventListener("storage", synchronizeJourney);
 
-	loadJourney();
+	view.setSettingsOpen(!loadJourney());
 	expireJourney();
 	refreshPauses();
 	updateSummary();
