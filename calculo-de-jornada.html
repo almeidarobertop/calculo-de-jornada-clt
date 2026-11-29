@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Calculadora de jornada de trabalho | Jornada</title>
+	<meta name="description" content="Calcule a previsão de saída e o saldo da jornada de trabalho. Configure a meta diária e a duração do almoço e registre suas pausas, inclusive em turnos que passam da meia-noite.">
+	<meta name="theme-color" content="#f5f7f4">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="pt_BR">
+	<meta property="og:title" content="Jornada — Calculadora de jornada de trabalho">
+	<meta property="og:description" content="Calcule sua previsão de saída e acompanhe o banco de horas com a meta diária, o almoço e as pausas.">
+	<link rel="stylesheet" href="./assets/css/tokens.css">
+	<link rel="stylesheet" href="./assets/css/journey.css">
+	<script defer src="./assets/js/time.js"></script>
+	<script defer src="./assets/js/journey.js"></script>
+	<script defer src="./assets/js/storage.js"></script>
+	<script defer src="./assets/js/view.js"></script>
+	<script defer src="./assets/js/app.js"></script>
+</head>
+<body>
+	<a class="skip-link" href="#conteudo">Ir para a calculadora</a>
+	<header class="site-header">
+		<div class="shell header-inner">
+			<a class="brand" href="./calculo-de-jornada.html">
+				<span class="brand-symbol" aria-hidden="true"></span>
+				Jornada
+			</a>
+			<a class="header-link" href="#como-funciona">Como funciona</a>
+		</div>
+	</header>
+
+	<main id="conteudo" class="shell" tabindex="-1">
+		<div class="intro">
+			<h1>Calculadora de jornada</h1>
+			<p>Calcule sua previsão de saída e acompanhe o saldo de horas do dia.</p>
+		</div>
+
+		<div class="layout">
+			<div class="input-column">
+				<div id="goal-panel" class="settings card" role="group" aria-labelledby="settings-title">
+					<h2 id="settings-title">Configurações</h2>
+					<p id="settings-hint" class="hint">Informe as durações em HH:MM. Deixe o almoço em branco para preencher o intervalo pela meta diária, conforme a regra geral da CLT.</p>
+					<div class="field-grid">
+						<label for="target">Meta diária
+							<input id="target" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" aria-describedby="settings-hint" required>
+						</label>
+						<label for="lunch-duration">Duração do almoço
+							<input id="lunch-duration" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" aria-describedby="settings-hint">
+						</label>
+					</div>
+					<p id="settings-validation" class="notice error" role="status"></p>
+				</div>
+
+				<section class="card marks-card" aria-labelledby="marks-title">
+					<h2 id="marks-title">Marcações do dia</h2>
+					<p id="time-format" class="hint">Use o formato 24 horas</p>
+
+					<div id="marks" class="marks">
+						<label class="mark-single" for="start">Entrada inicial
+							<input id="start" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" aria-describedby="time-format">
+						</label>
+						<div id="before-lunch" class="pause-list"></div>
+						<div class="mark" role="group" aria-labelledby="lunch-title">
+							<h3 id="lunch-title">Intervalo de almoço</h3>
+							<div class="field-grid">
+								<label for="lunch-start">Saída para almoço
+									<input id="lunch-start" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off">
+								</label>
+								<label for="lunch-end">Retorno do almoço
+									<input id="lunch-end" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off">
+								</label>
+							</div>
+						</div>
+						<div id="after-lunch" class="pause-list"></div>
+						<label class="mark-single" for="finish">Saída final
+							<input id="finish" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off">
+						</label>
+					</div>
+					<div class="actions">
+						<button id="add-pause" class="button-secondary" type="button"><span class="plus-symbol" aria-hidden="true"></span>Adicionar pausa</button>
+						<button id="reset" class="button-plain" type="button">Limpar horários</button>
+					</div>
+					<p id="validation" class="notice error" role="status"></p>
+					<p id="storage-message" class="notice error" role="status"></p>
+					<p id="expiry-message" class="notice hint" role="status"></p>
+					<noscript><p class="notice error">Ative o JavaScript no navegador para usar a calculadora.</p></noscript>
+				</section>
+			</div>
+
+			<aside class="summary" aria-label="Resumo da jornada">
+				<section class="result result-forecast" aria-labelledby="forecast-title">
+					<h2 id="forecast-title">Previsão de saída</h2>
+					<strong id="forecast" role="status" aria-labelledby="forecast-title"><span id="forecast-time">--:--</span><span id="forecast-day" class="forecast-day"></span></strong>
+					<p id="forecast-detail">Informe a entrada inicial para calcular a previsão.</p>
+				</section>
+				<section class="card result-balance" aria-labelledby="balance-title">
+					<h2 id="balance-title">Saldo da jornada</h2>
+					<p id="balance">Informe a entrada inicial para acompanhar o saldo.</p>
+					<p id="overtime-warning" class="notice error" role="status"></p>
+				</section>
+				<p class="privacy-note">As marcações são salvas neste navegador para facilitar seu uso.</p>
+			</aside>
+		</div>
+
+		<section class="help" id="como-funciona" aria-labelledby="help-title">
+			<h2 id="help-title">Como funciona</h2>
+			<div class="help-grid">
+				<div>
+					<h3>Previsão e saldo</h3>
+					<p>A previsão soma a meta diária e os intervalos à hora de entrada. Quando você registra a saída e o retorno do almoço, a previsão usa o intervalo registrado. Deixe a saída final em branco para acompanhar o saldo em tempo real.</p>
+				</div>
+				<div>
+					<h3>Jornada após a meia-noite</h3>
+					<p>Horários anteriores à entrada contam como sendo do dia seguinte. A jornada deve durar menos de 24 horas.</p>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer class="shell site-footer">Desenvolvido por <a href="https://github.com/almeidarobertop" target="_blank" rel="noopener">Roberto Almeida</a>.</footer>
+
+	<dialog id="pause-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-hint">
+		<form id="pause-form" novalidate>
+			<h2 id="dialog-title">Adicionar pausa</h2>
+			<p id="dialog-hint" class="hint">Digite no formato HH:MM, como 13:30. O foco avança ao completar o horário.</p>
+			<div class="field-grid">
+				<label for="pause-start">Saída para pausa
+					<input id="pause-start" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" required>
+				</label>
+				<label for="pause-end">Retorno da pausa
+					<input id="pause-end" type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off" required>
+				</label>
+			</div>
+			<p id="dialog-error" class="notice error" role="alert"></p>
+			<div class="actions">
+				<button class="button-primary" type="submit">Adicionar</button>
+				<button id="cancel-pause" class="button-plain" type="button">Cancelar</button>
+			</div>
+		</form>
+	</dialog>
+
+	<template id="pause-template">
+		<div class="pause">
+			<div class="pause-header">
+				<strong></strong>
+				<button class="button-remove" type="button">Remover</button>
+			</div>
+			<div class="field-grid">
+				<label>Saída
+					<input type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off">
+				</label>
+				<label>Retorno
+					<input type="text" inputmode="numeric" placeholder="HH:MM" autocomplete="off">
+				</label>
+			</div>
+		</div>
+	</template>
+</body>
+</html>
